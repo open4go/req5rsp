@@ -12,7 +12,7 @@ type Keys struct {
 	Type string `form:"type" json:"type" xml:"type"  binding:"required"`
 	// MerchantConf 微信/支付宝/银行商户块。拉卡拉（type=3）允许为空，必填改在 finance-api create。
 	MerchantConf *Merchant `form:"merchant_conf" json:"merchant_conf" xml:"merchant_conf"`
-	// Lakala 拉卡拉 payjp 密钥。type=3 时由 finance-api 校验 partner_code 与 credential_code。
+	// Lakala 拉卡拉网关密钥。type=3 时由 finance-api 校验大陆开放平台 v3 或原日本拉卡拉必填项。
 	Lakala Lakala `form:"lakala" json:"lakala" xml:"lakala"`
 	// 支付单位
 	Unit cst.PayUnit `form:"unit" json:"unit" xml:"unit"`
@@ -20,16 +20,30 @@ type Keys struct {
 	Enabled bool `form:"enabled" json:"enabled" xml:"enabled"`
 }
 
-// Lakala 拉卡拉网关密钥。不要复用微信的商户证书或 APIv3。
+// Lakala 拉卡拉网关密钥。支持大陆开放平台 v3（o.lakala.com，LKLAPI-SHA256withRSA）及兼容原日本拉卡拉（pay.lakala-japan.com）。
 type Lakala struct {
+	// 大陆拉卡拉开放平台 v3 参数（o.lakala.com）
+	AppID        string `form:"app_id" json:"app_id" xml:"app_id"`
+	SerialNo     string `form:"serial_no" json:"serial_no" xml:"serial_no"`
+	MerchantNo   string `form:"merchant_no" json:"merchant_no" xml:"merchant_no"`
+	TermNo       string `form:"term_no" json:"term_no" xml:"term_no"`
+	OrgCode      string `form:"org_code" json:"org_code" xml:"org_code"`
+	PrivateKey   string `form:"private_key" json:"private_key" xml:"private_key"`
+	PlatformCert string `form:"platform_cert" json:"platform_cert" xml:"platform_cert"`
+	AccountType  string `form:"account_type" json:"account_type" xml:"account_type"`
+	TransType    string `form:"trans_type" json:"trans_type" xml:"trans_type"`
+	RequestIP    string `form:"request_ip" json:"request_ip" xml:"request_ip"`
+
+	// 通用配置
+	Env       string `form:"env" json:"env" xml:"env"` // test | prod
+	NotifyURL string `form:"notify_url" json:"notify_url" xml:"notify_url"`
+	Redirect  string `form:"redirect" json:"redirect" xml:"redirect"`
+	Currency  string `form:"currency" json:"currency" xml:"currency"` // 空则 CNY
+	Version   string `form:"version" json:"version" xml:"version"`
+
+	// 兼容原日本拉卡拉（pay.lakala-japan.com）
 	PartnerCode    string `form:"partner_code" json:"partner_code" xml:"partner_code"`
 	CredentialCode string `form:"credential_code" json:"credential_code" xml:"credential_code"`
-	AppID          string `form:"app_id" json:"app_id" xml:"app_id"`
-	Env            string `form:"env" json:"env" xml:"env"` // test | prod
-	NotifyURL      string `form:"notify_url" json:"notify_url" xml:"notify_url"`
-	Redirect       string `form:"redirect" json:"redirect" xml:"redirect"`
-	Currency       string `form:"currency" json:"currency" xml:"currency"` // 空则 CNY
-	Version        string `form:"version" json:"version" xml:"version"`
 }
 
 type Merchant struct {
